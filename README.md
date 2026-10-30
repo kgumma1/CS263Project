@@ -6,3 +6,6 @@ This project will explore how feasible it is to use the Lean theorem prover to p
 
 ## 10/23 - 10/30
 
+- downloaded/installed lean
+- experimented with simple example proofs fromn lean website
+- started implementing some simple math logic
