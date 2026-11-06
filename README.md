@@ -8,4 +8,9 @@ This project will explore how feasible it is to use the Lean theorem prover to p
 
 - downloaded/installed lean
 - experimented with simple example proofs fromn lean website
-- started implementing some simple math logic
+- started implementing some simple math statements
+
+## 10/30 - 1/6
+
+- looked at lean documentation / tutorial
+- looked at/experimented with this example: https://lean-lang.org/functional_programming_in_lean/Programming___-Proving___-and-Performance/More-Inequalities/#more-inequalities for implementing a mergesort verifier into lean (may potentially use this or another algorithm as my baseline)
