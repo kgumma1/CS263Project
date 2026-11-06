@@ -3,19 +3,32 @@
 import Mathlib.Basic.Logic.Basic -- basic facts in logic
 -- theorems in Lean's mathematics library
 
--- Let P and Q be true-false statements
-variable (P Q : Prop)
 
--- The following is a basic result in logic
-example : ¬ (P ∧ Q) ↔ ¬ P ∨ ¬ Q := by
-  -- its proof is already in Lean's mathematics library
-  exact not_and_or
 
--- Here is another basic result in logic
-example : ¬ (P ∨ Q) ↔ ¬ P ∧ ¬ Q := by
-  exact not_or -- we can search for the proof in the library
-  -- we can also replace `apply?` with its output
+structure Graph where
+  adjacency : Array (List Nat) := #[]
 
-example : ((P → Q) ∧ ¬ Q) → ¬ P := by
-  refine fun a ↦ ?_ -- we can search for the proof in the library
-  -- we can also replace `apply?` with its output
+def merge [Ord α] (xs : List α) (ys : List α) : List α :=
+  match xs, ys with
+  | [], _ => ys
+  | _, [] => xs
+  | x'::xs', y'::ys' =>
+    match Ord.compare x' y' with
+    | .lt | .eq => x' :: merge xs' (y' :: ys')
+    | .gt => y' :: merge (x'::xs') ys'
+
+def splitList (lst : List α) : (List α × List α) :=
+  match lst with
+  | [] => ([], [])
+  | x :: xs =>
+    let (a, b) := splitList xs
+    (x :: b, a)
+
+def mergeSort [Ord α] (xs : List α) : List α :=
+  if h : xs.length < 2 then
+    match xs with
+    | [] => []
+    | [x] => [x]
+  else
+    let halves := splitList xs
+    merge (mergeSort halves.fst) (mergeSort halves.snd)
