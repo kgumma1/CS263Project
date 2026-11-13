@@ -32,3 +32,4 @@ def mergeSort [Ord α] (xs : List α) : List α :=
   else
     let halves := splitList xs
     merge (mergeSort halves.fst) (mergeSort halves.snd)
+termination_by xs.length
