@@ -3,8 +3,6 @@
 import Mathlib.Basic.Logic.Basic -- basic facts in logic
 -- theorems in Lean's mathematics library
 
-
-
 structure Graph where
   adjacency : Array (List Nat) := #[]
 
@@ -24,6 +22,36 @@ def splitList (lst : List α) : (List α × List α) :=
     let (a, b) := splitList xs
     (x :: b, a)
 
+theorem splitList_shorter_le (lst : List α) :
+  (splitList lst).fst.length ≤ lst.length ∧
+    (splitList lst).snd.length ≤ lst.length := by
+ induction lst with
+  | nil => simp [splitList]
+  | cons x xs ih =>
+    simp [splitList]
+    cases ih
+    constructor
+    case left => assumption
+    case right =>
+      apply Nat.le_succ_of_le
+      assumption
+
+theorem splitList_shorter (lst : List α) (_ : lst.length ≥ 2) :
+  (splitList lst).fst.length < lst.length ∧
+    (splitList lst).snd.length < lst.length := by
+  match lst with
+  | x :: y :: xs =>
+    simp +arith [splitList]
+    apply splitList_shorter_le
+
+theorem splitList_shorter_fst (lst : List α) (h : lst.length ≥ 2) :
+    (splitList lst).fst.length < lst.length :=
+  splitList_shorter lst h |>.left
+
+theorem splitList_shorter_snd (lst : List α) (h : lst.length ≥ 2) :
+    (splitList lst).snd.length < lst.length :=
+  splitList_shorter lst h |>.right
+
 def mergeSort [Ord α] (xs : List α) : List α :=
   if h : xs.length < 2 then
     match xs with
@@ -31,5 +59,26 @@ def mergeSort [Ord α] (xs : List α) : List α :=
     | [x] => [x]
   else
     let halves := splitList xs
+    have : xs.length ≥ 2 := by
+      grind
+    have : halves.fst.length < xs.length := by
+      apply splitList_shorter_fst
+      assumption
+    have : halves.snd.length < xs.length := by
+      apply splitList_shorter_snd
+      assumption
     merge (mergeSort halves.fst) (mergeSort halves.snd)
 termination_by xs.length
+
+
+def list_sorted [Ord α] (xs : List α) : Bool :=
+  match xs with
+  | [] => true
+  | [_] => true
+  | x :: y :: xs => if Ordering.isLT (compare x y) then list_sorted (y :: xs) else false
+
+def test_list := [1, 2, 3, 4, 5]
+
+theorem merge_correct [Ord α] (lst : List α) :
+    list_sorted (mergeSort lst)
+  |

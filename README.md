@@ -15,3 +15,8 @@ This project will explore how feasible it is to use the Lean theorem prover to p
 - looked at lean documentation / tutorial
 - looked at/experimented with this example: https://lean-lang.org/functional_programming_in_lean/Programming___-Proving___-and-Performance/More-Inequalities/#more-inequalities for implementing a mergesort verifier into lean (may potentially use this or another algorithm as my baseline)
 
+## 11/6 - 11/13
+
+- finished going through mergesort verifier example
+- started attempting to implement dijsktra's algorithm verifier
+- pivot to proving correctness of mergesort example (example only proves termination)
