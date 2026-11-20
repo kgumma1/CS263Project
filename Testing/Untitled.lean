@@ -71,7 +71,7 @@ def mergeSort [Ord α] (xs : List α) : List α :=
 termination_by xs.length
 
 
-def list_sorted [Ord α] (xs : List α) : Bool :=
+def list_sorted [Ord α] (xs : List α) : Prop :=
   match xs with
   | [] => true
   | [_] => true
@@ -79,6 +79,6 @@ def list_sorted [Ord α] (xs : List α) : Bool :=
 
 def test_list := [1, 2, 3, 4, 5]
 
-theorem merge_correct [Ord α] (lst : List α) :
-    list_sorted (mergeSort lst)
-  |
+theorem merge_correct [Ord α] (lst : List α) : list_sorted (mergeSort lst) := by
+  induction lst with
+  | nil => exact

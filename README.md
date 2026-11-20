@@ -20,3 +20,8 @@ This project will explore how feasible it is to use the Lean theorem prover to p
 - finished going through mergesort verifier example
 - started attempting to implement dijsktra's algorithm verifier
 - pivot to proving correctness of mergesort example (example only proves termination)
+
+## 11/13 - 11/20
+
+- continued trying to prove correctness of mergesort
+- found this example https://www.daniellowengrub.com/blog/2026/04/30/lean#sorted for doing so with insertion sort
