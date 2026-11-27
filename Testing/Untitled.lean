@@ -3,9 +3,6 @@
 import Mathlib.Basic.Logic.Basic -- basic facts in logic
 -- theorems in Lean's mathematics library
 
-structure Graph where
-  adjacency : Array (List Nat) := #[]
-
 def merge [Ord α] (xs : List α) (ys : List α) : List α :=
   match xs, ys with
   | [], _ => ys
@@ -70,15 +67,90 @@ def mergeSort [Ord α] (xs : List α) : List α :=
     merge (mergeSort halves.fst) (mergeSort halves.snd)
 termination_by xs.length
 
+inductive list_sorted [Ord α] : List α → Prop where
+  | nil : list_sorted []
+  | single : {x : α} → list_sorted [x]
+  | step : {x : α} → {y : α} → {ys : List α}
+      → (Ordering.isLE (Ord.compare x y))
+      → list_sorted (y :: ys)
+      → list_sorted (x :: y :: ys)
 
-def list_sorted [Ord α] (xs : List α) : Prop :=
-  match xs with
-  | [] => true
-  | [_] => true
-  | x :: y :: xs => if Ordering.isLT (compare x y) then list_sorted (y :: xs) else false
+inductive is_lowerbound [Ord α] (x : α) : List α → Prop where
+  | nil : is_lowerbound x []
+  | step : {y : α} → {ys : List α}
+      → (Ordering.isLE (Ord.compare x y))
+      → is_lowerbound x ys
+      → is_lowerbound x (y :: ys)
 
-def test_list := [1, 2, 3, 4, 5]
+-- theorem x_lt_xs [Ord α] {(x :: xs) : List α} (h_xlist_sorted : list_sorted (x :: xs))
+--     : list_sorted xs := by
+--     induction xs with
+--     | nil => intro x h_xlist_sorted; exact .nil
+--     |
+theorem tail_sorted [Ord α] {x : α} {xs : List α} : list_sorted (x :: xs) → list_sorted xs
+  | .single => .nil
+  | .step _ yys => yys
 
-theorem merge_correct [Ord α] (lst : List α) : list_sorted (mergeSort lst) := by
-  induction lst with
-  | nil => exact
+theorem lb_sorted [Ord α] {x : α} {xs : List α} :
+    is_lowerbound x xs → list_sorted xs → list_sorted (x :: xs)
+  | .nil, _ => .single
+  | .step le_lb _, yys_ls => .step le_lb yys_ls
+
+theorem lb_trans [Ord α] {x : α} {y : α} {ys : List α}
+    (x_lt_y : (Ordering.isLE (Ord.compare x y))) (y_lb_ys : is_lowerbound y ys)
+    : is_lowerbound x ys := by
+  induction y_lb_ys with
+  | nil => exact .nil
+  | step le xys ih =>
+
+theorem sorted_lb [Ord α] {x : α} {xs : List α} (h_xlist_sorted : list_sorted (x :: xs))
+    : is_lowerbound x xs := by
+  revert x
+  induction xs with
+  | nil => intro x h_xlist_sorted; apply is_lowerbound.nil
+  | cons y ys ih =>
+      intro x h_xlist_sorted
+      cases h_xlist_sorted with
+      | step le yys =>
+        have y_lb_ys : is_lowerbound y ys := ih yys
+        have y_le_y : (Ordering.isLE (Ord.compare y y)) := sorry
+        have y_lb_yys : is_lowerbound y (y :: ys) := is_lowerbound.step y_le_y y_lb_ys
+
+
+
+
+
+
+  -- | .single => .nil
+  -- | .step le xxs => .step le x xs
+
+-- theorem prepend_sorted [Ord α] {x : α} {y : α} {ys : List α}
+--     (h_xlty : Ordering.isLE (Ord.compare x y))
+--     (h_ylist_sorted : list_sorted (y :: ys))
+--     : is_lowerbound x (y :: ys)
+
+-- theorem merge_lowerbound [Ord α] {x : α} {xs : List α} {y : α} {ys : List α}
+--     (h_xlist_sorted : list_sorted (x :: xs))
+--     (h_ylist_sorted : list_sorted (y :: ys))
+--     : merge (x :: xs) (y :: ys)
+
+theorem merge_maintains_sort [Ord α] {x_list : List α} {y_list : List α}
+   (h_xlist_sorted : list_sorted x_list) (h_ylist_sorted : list_sorted y_list)
+   : list_sorted (merge x_list y_list) := by
+  fun_induction merge with
+    | case1 => assumption
+    | case2 => assumption
+    | case3 x xs y ys x_lt_y ih =>
+      have xs_sorted : list_sorted xs := tail_sorted h_xlist_sorted
+      have merged_sorted : list_sorted (merge xs (y :: ys)) := ih xs_sorted h_ylist_sorted
+
+      -- x is lower bound for xs
+      -- x is lower bound for ys
+      -- lower bound for xs and ys is lb for merge xs ys (separate theorem)
+      -- lb_sorted x (merge ...) => sorted
+
+
+-- ih : list_sorted xs → list_sorted (y :: ys) → list_sorted (merge xs (y :: ys))
+-- ⊢ list_sorted (x :: merge xs (y :: ys))
+    | case4 =>
+    | case5 =>

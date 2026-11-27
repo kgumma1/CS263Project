@@ -25,3 +25,7 @@ This project will explore how feasible it is to use the Lean theorem prover to p
 
 - continued trying to prove correctness of mergesort
 - found this example https://www.daniellowengrub.com/blog/2026/04/30/lean#sorted for doing so with insertion sort
+
+# 11/20 - 11/27
+
+- worked on mergesort correctness proof
