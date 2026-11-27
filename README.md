@@ -28,4 +28,4 @@ This project will explore how feasible it is to use the Lean theorem prover to p
 
 # 11/20 - 11/27
 
-- worked on mergesort correctness proof
+- finished mergesort correctness proof with a few sorry statements for axioms

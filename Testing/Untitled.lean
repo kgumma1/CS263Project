@@ -8,9 +8,9 @@ def merge [Ord α] (xs : List α) (ys : List α) : List α :=
   | [], _ => ys
   | _, [] => xs
   | x'::xs', y'::ys' =>
-    match Ord.compare x' y' with
-    | .lt | .eq => x' :: merge xs' (y' :: ys')
-    | .gt => y' :: merge (x'::xs') ys'
+    if Ordering.isLE (Ord.compare x' y')
+        then x' :: merge xs' (y' :: ys')
+        else y' :: merge (x'::xs') ys'
 
 def splitList (lst : List α) : (List α × List α) :=
   match lst with
@@ -87,21 +87,52 @@ inductive is_lowerbound [Ord α] (x : α) : List α → Prop where
 --     induction xs with
 --     | nil => intro x h_xlist_sorted; exact .nil
 --     |
-theorem tail_sorted [Ord α] {x : α} {xs : List α} : list_sorted (x :: xs) → list_sorted xs
+theorem tail_sorted [Ord α] {x : α} {xs : List α} :
+    list_sorted (x :: xs) → list_sorted xs
   | .single => .nil
   | .step _ yys => yys
+
+theorem tail_lowerbound [Ord α] (bound : α) {x : α} {xs : List α} :
+    is_lowerbound bound (x :: xs) → is_lowerbound bound xs
+  | .step _ lb => lb
+
+theorem lowerbound_le [Ord α] (bound : α) {x : α} {xs : List α} :
+    is_lowerbound bound (x :: xs) → (Ordering.isLE (Ord.compare bound x) = true)
+  | .step le _ => le
 
 theorem lb_sorted [Ord α] {x : α} {xs : List α} :
     is_lowerbound x xs → list_sorted xs → list_sorted (x :: xs)
   | .nil, _ => .single
   | .step le_lb _, yys_ls => .step le_lb yys_ls
 
+-- theorem y_le_y [Ord α] (y : α) : (Ordering.isLE (Ord.compare y y)) := by
+--   match y with
+--   | x => Ordering.isLE (Ord.compare x y)
+theorem y_le_y [Ord α] {y : α} :
+    (Ordering.isLE (Ord.compare y y) = true) := by sorry
+
+theorem le_trans [Ord α] {x : α} {y : α} {z : α}
+    (x_lt_y : Ordering.isLE (Ord.compare x y) = true)
+    (y_lt_z : Ordering.isLE (Ord.compare y z) = true) :
+    (Ordering.isLE (Ord.compare x z) = true) := by
+    sorry
+
+theorem not_le_le [Ord α] {x : α} {y : α}
+    (x_notle_y : ¬(compare x y).isLE = true) :
+    (Ordering.isLE (Ord.compare y x) = true) := by
+    sorry
+
 theorem lb_trans [Ord α] {x : α} {y : α} {ys : List α}
     (x_lt_y : (Ordering.isLE (Ord.compare x y))) (y_lb_ys : is_lowerbound y ys)
     : is_lowerbound x ys := by
   induction y_lb_ys with
   | nil => exact .nil
-  | step le xys ih =>
+  | step le y_lb_zs x_lb_zs =>
+    have y_lb_zzs := is_lowerbound.step le y_lb_zs
+    have x_lt_z := le_trans x_lt_y le
+    have x_lb_zzs := is_lowerbound.step (x_lt_z) x_lb_zs
+    apply x_lb_zzs
+
 
 theorem sorted_lb [Ord α] {x : α} {xs : List α} (h_xlist_sorted : list_sorted (x :: xs))
     : is_lowerbound x xs := by
@@ -113,26 +144,37 @@ theorem sorted_lb [Ord α] {x : α} {xs : List α} (h_xlist_sorted : list_sorted
       cases h_xlist_sorted with
       | step le yys =>
         have y_lb_ys : is_lowerbound y ys := ih yys
-        have y_le_y : (Ordering.isLE (Ord.compare y y)) := sorry
         have y_lb_yys : is_lowerbound y (y :: ys) := is_lowerbound.step y_le_y y_lb_ys
+        have x_lb_yys : is_lowerbound x (y :: ys) := lb_trans le y_lb_yys
+        apply x_lb_yys
 
-
-
-
-
-
-  -- | .single => .nil
-  -- | .step le xxs => .step le x xs
-
--- theorem prepend_sorted [Ord α] {x : α} {y : α} {ys : List α}
---     (h_xlty : Ordering.isLE (Ord.compare x y))
---     (h_ylist_sorted : list_sorted (y :: ys))
---     : is_lowerbound x (y :: ys)
-
--- theorem merge_lowerbound [Ord α] {x : α} {xs : List α} {y : α} {ys : List α}
---     (h_xlist_sorted : list_sorted (x :: xs))
---     (h_ylist_sorted : list_sorted (y :: ys))
---     : merge (x :: xs) (y :: ys)
+theorem merge_maintains_lb [Ord α] {x_list : List α} {y_list : List α} (bound : α)
+    (h_xlist_sorted : list_sorted x_list)
+    (h_ylist_sorted : list_sorted y_list)
+    (bound_lb_xlist : is_lowerbound bound x_list)
+    (bound_lb_ylist : is_lowerbound bound y_list)
+    : is_lowerbound bound (merge x_list y_list) := by
+  fun_induction merge with
+    | case1 => assumption
+    | case2 => assumption
+    | case3 x xs y ys le ih =>
+        have bound_lb_xs : is_lowerbound bound xs := tail_lowerbound bound bound_lb_xlist
+        have bound_lb_merge : is_lowerbound bound (merge xs (y :: ys))
+          :=  ih (tail_sorted h_xlist_sorted) h_ylist_sorted
+              (bound_lb_xs) bound_lb_ylist
+        have bound_le_x : Ordering.isLE (Ord.compare bound x) := lowerbound_le bound bound_lb_xlist
+        have bound_lb_xmerge : is_lowerbound bound (x :: merge xs (y :: ys)) :=
+          .step bound_le_x bound_lb_merge
+        apply bound_lb_xmerge
+    | case4 x xs y ys le ih =>
+        have bound_lb_ys : is_lowerbound bound ys := tail_lowerbound bound bound_lb_ylist
+        have bound_lb_merge : is_lowerbound bound (merge (x :: xs) ys)
+          :=  ih h_xlist_sorted (tail_sorted h_ylist_sorted)
+              bound_lb_xlist bound_lb_ys
+        have bound_le_y : Ordering.isLE (Ord.compare bound y) := lowerbound_le bound bound_lb_ylist
+        have bound_lb_ymerge : is_lowerbound bound (y :: merge (x :: xs) ys) :=
+          .step bound_le_y bound_lb_merge
+        apply bound_lb_ymerge
 
 theorem merge_maintains_sort [Ord α] {x_list : List α} {y_list : List α}
    (h_xlist_sorted : list_sorted x_list) (h_ylist_sorted : list_sorted y_list)
@@ -140,17 +182,21 @@ theorem merge_maintains_sort [Ord α] {x_list : List α} {y_list : List α}
   fun_induction merge with
     | case1 => assumption
     | case2 => assumption
-    | case3 x xs y ys x_lt_y ih =>
+    | case3 x xs y ys x_le_y ih =>
       have xs_sorted : list_sorted xs := tail_sorted h_xlist_sorted
       have merged_sorted : list_sorted (merge xs (y :: ys)) := ih xs_sorted h_ylist_sorted
-
-      -- x is lower bound for xs
-      -- x is lower bound for ys
-      -- lower bound for xs and ys is lb for merge xs ys (separate theorem)
-      -- lb_sorted x (merge ...) => sorted
-
-
--- ih : list_sorted xs → list_sorted (y :: ys) → list_sorted (merge xs (y :: ys))
--- ⊢ list_sorted (x :: merge xs (y :: ys))
-    | case4 =>
-    | case5 =>
+      have x_lb_xs : is_lowerbound x xs := sorted_lb h_xlist_sorted
+      have x_lb_yys : is_lowerbound x (y :: ys)
+          := sorted_lb (list_sorted.step x_le_y h_ylist_sorted)
+      have x_lb_merge : is_lowerbound x (merge xs (y :: ys))
+          := merge_maintains_lb x xs_sorted h_ylist_sorted x_lb_xs x_lb_yys
+      apply (lb_sorted x_lb_merge merged_sorted)
+    | case4 x xs y ys x_notle_y ih =>
+      have ys_sorted : list_sorted ys := tail_sorted h_ylist_sorted
+      have merged_sorted : list_sorted (merge (x :: xs) ys) := ih h_xlist_sorted ys_sorted
+      have y_lb_ys : is_lowerbound y ys := sorted_lb h_ylist_sorted
+      have y_lb_xxs : is_lowerbound y (x :: xs)
+          := sorted_lb (list_sorted.step (not_le_le x_notle_y) h_xlist_sorted)
+      have y_lb_merge : is_lowerbound y (merge (x :: xs) ys)
+          := merge_maintains_lb y h_xlist_sorted ys_sorted y_lb_xxs y_lb_ys
+      apply (lb_sorted y_lb_merge merged_sorted)
