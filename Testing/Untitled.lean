@@ -105,11 +105,9 @@ theorem lb_sorted [Ord α] {x : α} {xs : List α} :
   | .nil, _ => .single
   | .step le_lb _, yys_ls => .step le_lb yys_ls
 
--- theorem y_le_y [Ord α] (y : α) : (Ordering.isLE (Ord.compare y y)) := by
---   match y with
---   | x => Ordering.isLE (Ord.compare x y)
-theorem y_le_y [Ord α] {y : α} :
-    (Ordering.isLE (Ord.compare y y) = true) := by sorry
+theorem y_le_y [Ord α] (y : α) :
+    (Ordering.isLE (Ord.compare y y) = true) := by
+  sorry
 
 theorem le_trans [Ord α] {x : α} {y : α} {z : α}
     (x_lt_y : Ordering.isLE (Ord.compare x y) = true)
