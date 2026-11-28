@@ -1,0 +1,13 @@
+{"plugins": [],
+ "package": "Mergesort",
+ "options":
+ {"weak.linter.mathlibStandardSet": true,
+  "relaxedAutoImplicit": false,
+  "pp.unicode.fun": true,
+  "maxSynthPendingDepth": 3},
+ "name": "Mergesort",
+ "isModule": false,
+ "importArts":
+ {"Mergesort.Basic":
+  [["/Users/kgumm/VSCode/CMPSC263/Project/Mergesort/.lake/build/lib/lean/Mergesort/Basic.olean"]]},
+ "dynlibs": []}
