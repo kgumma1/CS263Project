@@ -1,4 +1,6 @@
+import Mergesort.Basic
 -- EXAMPLE FROM https://live.lean-lang.org/?from=lean#codez=JYWwDg9gTgLgBAWQIYwBYBtgCMB0AhJAZ2AGMcAZCAc1PyNLgFpG4t6S4AzJEmQuYADs46aqQBQzOGgCm0GSH5C45GUkEByfiBSoFKUv0xYoSKAE9xklqvgAFOOoAmcAIqsZ0qAFcZjbuiEnoQwKAoygnziAG5mwEhY6J4AFA7uAFxwdlAQYACUVlIAKnpcEOiiAO5CVAL8SKzscFAyhN7o8MqiNCTiMgAeSOBJcJkANXCpcIDkRG55cIAphHATDoAURMtuowC8rJZwTCzAfHBgORCcdY7oLUhO5gLCqupacDqyb4Yi2KYW4vsDPHggggMAA%2Bs5QdBCiwABIyFqXdQgvRQRrEDgtNodB4iMS9AHDTzjSZrOaLDYOWYTDI7LB7RxgMDocwAfgOcEqnhI6jgQTMJFQZVRshOZwuyhFxh%2B9KknLg3OESECEGaMiZPE8AAMkIzmSzNRyjoKjvwIN4YGBzdC4HCEcB6sDZKi2OjVVjOsJuhICUyiVl9ksVjMNjTdn8GUzWey5QreWooAKhdJSqcIOccZLvmYZSwYzylYQVS11SQtTrI%2FrDWgBMczRareHxEA
+-- SOME THEOREMS DERIVED FROM https://www.daniellowengrub.com/blog/2026/04/30/lean
 
 import Mathlib.Basic.Logic.Basic -- basic facts in logic
 -- theorems in Lean's mathematics library
@@ -105,11 +107,9 @@ theorem lb_sorted [Ord α] {x : α} {xs : List α} :
   | .nil, _ => .single
   | .step le_lb _, yys_ls => .step le_lb yys_ls
 
--- theorem y_le_y [Ord α] (y : α) : (Ordering.isLE (Ord.compare y y)) := by
---   match y with
---   | x => Ordering.isLE (Ord.compare x y)
-theorem y_le_y [Ord α] {y : α} :
-    (Ordering.isLE (Ord.compare y y) = true) := by sorry
+theorem y_le_y [Ord α] (y : α) :
+    (Ordering.isLE (Ord.compare y y) = true) := by
+  sorry
 
 theorem le_trans [Ord α] {x : α} {y : α} {z : α}
     (x_lt_y : Ordering.isLE (Ord.compare x y) = true)

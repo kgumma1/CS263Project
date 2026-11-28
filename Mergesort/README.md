@@ -1,4 +1,4 @@
-# Dijkstra
+# Mergesort
 
 ## GitHub configuration
 
