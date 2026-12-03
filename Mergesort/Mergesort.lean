@@ -200,3 +200,10 @@ theorem merge_maintains_sort [Ord α] {x_list : List α} {y_list : List α}
       have y_lb_merge : is_lowerbound y (merge (x :: xs) ys)
           := merge_maintains_lb y h_xlist_sorted ys_sorted y_lb_xxs y_lb_ys
       apply (lb_sorted y_lb_merge merged_sorted)
+
+theorem mergesort_correct [Ord α] {list : List α} : list_sorted (mergeSort list) := by
+  fun_induction mergeSort with
+  | case1 _ => exact list_sorted.nil
+  | case2 _ _ => exact list_sorted.single
+  | case3 _ _ _ _ _ _ fst_sorted snd_sorted =>
+    apply merge_maintains_sort fst_sorted snd_sorted
