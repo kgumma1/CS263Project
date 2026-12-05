@@ -26,11 +26,15 @@ This project will explore how feasible it is to use the Lean theorem prover to p
 - continued trying to prove correctness of mergesort
 - found this example https://www.daniellowengrub.com/blog/2026/04/30/lean#sorted for doing so with insertion sort
 
-# 11/20 - 11/27
+## 11/20 - 11/27
 
 - finished mergesort correctness proof with a few sorry statements for axioms
 
-# 11/27 - 12/4
+## 11/27 - 12/4
 
 - missed a theorem on mergesort, added it
 - starting working on PKE proof, still in progress
+
+
+### AI Usage Statement
+100% of this project was created without the use of LLMs/AI.
