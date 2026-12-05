@@ -29,3 +29,8 @@ This project will explore how feasible it is to use the Lean theorem prover to p
 # 11/20 - 11/27
 
 - finished mergesort correctness proof with a few sorry statements for axioms
+
+# 11/27 - 12/4
+
+- missed a theorem on mergesort, added it
+- starting working on PKE proof, still in progress
