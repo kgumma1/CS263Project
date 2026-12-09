@@ -1,0 +1,13 @@
+{"plugins": [],
+ "package": "PKE",
+ "options":
+ {"weak.linter.mathlibStandardSet": true,
+  "relaxedAutoImplicit": false,
+  "pp.unicode.fun": true,
+  "maxSynthPendingDepth": 3},
+ "name": "PKE",
+ "isModule": false,
+ "importArts":
+ {"PKE.Basic":
+  [["/Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/build/lib/lean/PKE/Basic.olean"]]},
+ "dynlibs": []}

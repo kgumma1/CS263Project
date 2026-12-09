@@ -24,36 +24,21 @@ import Mathlib.Data.Real.Basic
 import Mathlib.Analysis.SpecialFunctions.PolynomialExp
 import Mathlib.Algebra.Polynomial.Eval.Defs
 
+import Init.System.IO
+
+def start := do
+  IO.monoMsNow
+
+
+#eval start
+
 inductive bit where
 | Zero
 | One
 | Fail
 
--- #check MeasureTheory.Measure.uniformOfFinset (Finset.Ioc (0 : ℤ) (orderOf(grp) : ℤ))
-
--- noncomputable def getPMF (a b : ℤ) (h : a > b):=
---   MeasureTheory.Measure.toPMF (MeasureTheory.Measure.uniformOfFinset (Finset.Ioc a b))
-
 noncomputable def pmfFunc (a b x : ℤ) : ENNReal :=
     if a ≤ x ∧ x < b then ENNReal.ofReal (1 / (b - a)) else 0
-
--- theorem pmfFuncSum (a b : ℤ) (h : a < b) : (tsum (pmfFunc a b)) ≠ 0 ∧ (tsum (pmfFunc a b) ≠ ⊤) :=
---   by have can_sum := Summable pmfFunc (SummationFilter.conditional ℤ)
---     have summation_def := tsum_def pmfFunc can_sum
-
--- set_option trace.Meta.synthInstance true
-
--- theorem pmf_is_uniform : ()
-
--- def getPMF (a b : ℤ) (h : a < b) : PMF ℤ :=
---   let finset := Finset.Ico a b;
---   have univ := Set.ordConnected_Ico finset;
---   MeasureTheory.Measure.toPMF (MeasureTheory.Measure.uniformOfFinset (finset))
-
--- def getPMF (a b : ℤ) (h : a < b) : PMF ℤ :=
---   MeasureTheory.Measure.toPMF (MeasureTheory.Measure.uniformOn (Set.Ico a b))
-
--- set_option trace.Meta.synthInstance true
 
 noncomputable def getPMF (a b : ℕ) (h : a < b) : PMF ℕ :=
   let set := Set.Ico a b;
@@ -61,19 +46,7 @@ noncomputable def getPMF (a b : ℕ) (h : a < b) : PMF ℕ :=
   have set_nonEmpty : Set.Nonempty set := sorry;
   have is_pmeasure := ProbabilityTheory.isProbabilityMeasure_uniformOn set_Finite set_nonEmpty;
   MeasureTheory.Measure.toPMF (ProbabilityTheory.uniformOn set)
-
-
--- inductive finset_els (a b : ℤ) (h : a < b) : Finset ℤ → Prop where
--- |
 -- PMF.filter **
--- def getPMF (a b : ℤ) (h : a < b) : PMF ℤ :=
---   -- let finset := (Finset.Ioc a b) ;
---   -- have finsetEls := ∀ e ∈ finset, a ≤ e ∧ e < b ;
---   -- have finsetVals := ∀ e ∈ finset, pmfFunc a b e = EReal.toENNReal (Real.toEReal (1 / (b - a)))
---   -- have finsetNonVals := ∀ e ∉ finset, pmfFunc a b e = 0
---   have h1 := sorry;
---   have h2 := sorry;
---   PMF.ofFinset (pmfFunc a b) (Finset.Ico a b) (h1) (h2)
 
 noncomputable def subtractFuncs (f1 : ℕ → ENNReal) (f2 : ℕ → ENNReal) : ℕ → ENNReal :=
   (fun n => if (f1 n) > (f2 n) then (f1 n) - (f2 n) else (f2 n) - (f1 n))
@@ -88,12 +61,12 @@ inductive comp_equiv (f1 : ℕ → ENNReal) : (ℕ → ENNReal) → Prop where
 noncomputable def PMFtoFunc (p : PMF (ℕ → bit)) (b : bit) : ℕ → ENNReal :=
   (fun n => (PMF.seq p (pure n)) b)
 
-theorem DDH {grp : Type u} [Group grp] [IsCyclic grp]
+def DDH {grp : Type u} [Group grp] [IsCyclic grp]
     (gen : grp)
     (adv : grp → grp → grp → ℕ → bit)
     (order : ℕ)
-    {h_order : 1 < order}
-  :
+    (h_order : 1 < order)
+  : Prop :=
   let a : PMF ℕ := (getPMF 1 order h_order);
   let b : PMF ℕ := (getPMF 1 order h_order);
   let r : PMF ℕ := (getPMF 1 order h_order);
@@ -104,7 +77,6 @@ theorem DDH {grp : Type u} [Group grp] [IsCyclic grp]
   comp_equiv
   (PMFtoFunc (PMF.seq (PMF.seq (PMF.map adv g_a) g_b) g_ab) bit.One)
   (PMFtoFunc (PMF.seq (PMF.seq (PMF.map adv g_a) g_b) g_r) bit.One)
-   := by sorry
 
 variable (G : Type u) [Group G] [IsCyclic G] [DecidableEq G]
 
@@ -127,24 +99,7 @@ def Dec (sk : ℤ) (ct : G × G) : bit :=
 noncomputable def addFuncs_Prob (f1 : ℕ → ENNReal) (f2 : ℕ → ENNReal) : ℕ → ENNReal :=
   (fun n => ((f1 n) / 2) + ((f2 n) / 2))
 
--- theorem adv_succeeds (adv : (g_x g_r mg_rx : G) → (l : ℕ) → bit)
---   {h_lam : 1 < l}
---   :
---   let x : PMF ℕ := (getPMF 1 l h_lam);
---   let r : PMF ℕ := (getPMF 1 l h_lam);
---   let keys : PMF (G × ℕ) := PMF.map (KeyGen G g) x;
---   let pk : PMF G := PMF.map Prod.fst keys;
---   let ct0' : PMF (G × G) := PMF.seq (PMF.seq (PMF.map (Enc G g) pk) (PMF.pure bit.Zero)) r;
---   let ct1' : PMF (G × G) := PMF.seq (PMF.seq (PMF.map (Enc G g) pk) (PMF.pure bit.One)) r;
---   let ct0 := (PMF.map Prod.fst ct0', PMF.map Prod.snd ct0');
---   let ct1 := (PMF.map Prod.fst ct1', PMF.map Prod.snd ct1');
---   let adv0 : ℕ → ENNReal := PMFtoFunc (PMF.seq (PMF.seq (PMF.map adv pk) ct1.fst) ct1.snd) bit.Zero;
---   let adv1 : ℕ → ENNReal := PMFtoFunc (PMF.seq (PMF.seq (PMF.map adv pk) ct1.fst) ct1.snd) bit.One;
---   ∀ n : ℕ, (addFuncs_Prob adv0 adv1) n ≥ 1 / (Polynomial.eval n 1)
---   := by sorry
-
-def adv_succeeds
-  {h_lam : 1 < l} (adv : (g_x g_r mg_rx : G) → (l : ℕ) → bit) : Prop :=
+def adv_succeeds (adv : (g_x g_r mg_rx : G) → (l : ℕ) → bit) (h_lam : 1 < l) : Prop :=
   let x : PMF ℕ := (getPMF 1 l h_lam);
   let r : PMF ℕ := (getPMF 1 l h_lam);
   let keys : PMF (G × ℕ) := PMF.map (KeyGen G g) x;
@@ -157,8 +112,77 @@ def adv_succeeds
   let adv1 : ℕ → ENNReal := PMFtoFunc (PMF.seq (PMF.seq (PMF.map adv pk) ct1.fst) ct1.snd) bit.One;
   (∀ n : ℕ, (addFuncs_Prob adv0 adv1) n ≥ 1 / (Polynomial.eval n 1))
 
+def reduction (adv : (g_x g_r mg_rx : G) → (l : ℕ) → bit) (g_a g_b g_ab_r : G) (order : ℕ) : bit :=
+  adv g_a g_b g_ab_r order
 
-def Reduction (order g_a g_b g_ab_r : G) (adv : (lam g_x g_r mg_rx : G) → bit) : bit :=
-  adv order g_a g_b g_ab_r
+theorem red_succeeds
+    {adv : (g_x g_r mg_rx : G) → (l : ℕ) → bit}
+    {order : ℕ}
+    {h_order : 1 < order}
+    (h_adv : adv_succeeds G g adv h_order)
+    :
+    let a : PMF ℕ := (getPMF 1 order h_order);
+    let b : PMF ℕ := (getPMF 1 order h_order);
+    let r : PMF ℕ := (getPMF 1 order h_order);
+    let g_a : PMF G := PMF.seq (PMF.map NPow.npow a) (PMF.pure g);
+    let g_b : PMF G := PMF.seq (PMF.map NPow.npow b) (PMF.pure g);
+    let g_ab : PMF G := PMF.seq (PMF.map NPow.npow (PMF.seq (PMF.map Mul.mul a) b)) (PMF.pure g);
+    let g_r : PMF G := PMF.seq (PMF.map NPow.npow r) (PMF.pure g);
+    let red_ab : ℕ → ENNReal := PMFtoFunc (PMF.seq (PMF.seq (PMF.map (reduction G adv) g_a) g_b) g_ab) bit.Zero;
+    let red_r : ℕ → ENNReal := PMFtoFunc (PMF.seq (PMF.seq (PMF.map (reduction G adv) g_a) g_b) g_r) bit.One;
+    (∀ n : ℕ, (addFuncs_Prob red_ab red_r) n ≥ 1 / (Polynomial.eval n 1)) := by
 
-theorem reduction_correct ()
+    let a : PMF ℕ := (getPMF 1 order h_order);
+    let b : PMF ℕ := (getPMF 1 order h_order);
+    let r : PMF ℕ := (getPMF 1 order h_order);
+    let g_a : PMF G := PMF.seq (PMF.map NPow.npow a) (PMF.pure g);
+    let g_b : PMF G := PMF.seq (PMF.map NPow.npow b) (PMF.pure g);
+    let g_ab : PMF G := PMF.seq (PMF.map NPow.npow (PMF.seq (PMF.map Mul.mul a) b)) (PMF.pure g);
+    let g_r : PMF G := PMF.seq (PMF.map NPow.npow r) (PMF.pure g);
+    let red_ab : ℕ → ENNReal := PMFtoFunc (PMF.seq (PMF.seq (PMF.map (reduction G adv) g_a) g_b) g_ab) bit.Zero;
+    let red_r : ℕ → ENNReal := PMFtoFunc (PMF.seq (PMF.seq (PMF.map (reduction G adv) g_a) g_b) g_r) bit.One;
+    let keys : PMF (G × ℕ) := PMF.map (KeyGen G g) a;
+    let pk : PMF G := PMF.map Prod.fst keys;
+    let ct0' : PMF (G × G) := PMF.seq (PMF.seq (PMF.map (Enc G g) pk) (PMF.pure bit.Zero)) b;
+    let ct1' : PMF (G × G) := PMF.seq (PMF.seq (PMF.map (Enc G g) pk) (PMF.pure bit.One)) b;
+    let ct0 := (PMF.map Prod.fst ct0', PMF.map Prod.snd ct0');
+    let ct1 := (PMF.map Prod.fst ct1', PMF.map Prod.snd ct1');
+    let adv0 : ℕ → ENNReal := PMFtoFunc (PMF.seq (PMF.seq (PMF.map adv pk) ct0.fst) ct0.snd) bit.Zero;
+    let adv1 : ℕ → ENNReal := PMFtoFunc (PMF.seq (PMF.seq (PMF.map adv pk) ct1.fst) ct1.snd) bit.One;
+
+    have adv_succ : (∀ n : ℕ, (addFuncs_Prob adv0 adv1) n ≥ 1 / (Polynomial.eval n 1)) := h_adv
+    have red_succ : (∀ n : ℕ, (addFuncs_Prob red_ab red_r) n ≥ 1 / (Polynomial.eval n 1)) := sorry
+    apply red_succ
+
+open Classical in
+theorem DDH_imp_security
+    (g : G)
+    (adv : G → G → G → ℕ → bit)
+    (order : ℕ)
+    (h_order : 1 < order)
+    (h_DDH : DDH g adv order h_order) : ¬ (adv_succeeds G g adv h_order) :=
+    Classical.byContradiction
+      (fun h_adv : (adv_succeeds G g adv h_order) =>
+        let x : PMF ℕ := (getPMF 1 order h_order);
+        let r : PMF ℕ := (getPMF 1 order h_order);
+        let keys : PMF (G × ℕ) := PMF.map (KeyGen G g) x;
+        let pk : PMF G := PMF.map Prod.fst keys;
+        let ct0' : PMF (G × G) := PMF.seq (PMF.seq (PMF.map (Enc G g) pk) (PMF.pure bit.Zero)) r;
+        let ct1' : PMF (G × G) := PMF.seq (PMF.seq (PMF.map (Enc G g) pk) (PMF.pure bit.One)) r;
+        let ct0 := (PMF.map Prod.fst ct0', PMF.map Prod.snd ct0');
+        let ct1 := (PMF.map Prod.fst ct1', PMF.map Prod.snd ct1');
+        let adv0 : ℕ → ENNReal := PMFtoFunc (PMF.seq (PMF.seq (PMF.map adv pk) ct0.fst) ct0.snd) bit.Zero;
+        let adv1 : ℕ → ENNReal := PMFtoFunc (PMF.seq (PMF.seq (PMF.map adv pk) ct1.fst) ct1.snd) bit.One;
+        have adv_poly : (∀ n : ℕ, (addFuncs_Prob adv0 adv1) n ≥ 1 / (Polynomial.eval n 1)) := h_adv
+
+        have ddh_equiv : comp_equiv
+            (PMFtoFunc (PMF.seq (PMF.seq (PMF.map adv0 pk) ct0.fst) ct0.snd) bit.One)
+            (PMFtoFunc (PMF.seq (PMF.seq (PMF.map adv1 pk) ct1.fst) ct1.snd) bit.One) := h_DDH
+        have adv_not_poly : (∀ p, Filter.Tendsto
+            (fun (x : ℕ) => Polynomial.eval x p * (subtractFuncs (addFuncs_Prob adv0 adv1) (fun n => 1 / 2)))
+              Filter.atTop (nhds 0)) := ddh_equiv
+        sorry
+      )
+
+
+#eval start

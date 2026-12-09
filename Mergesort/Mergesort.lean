@@ -4,6 +4,14 @@ import Mergesort.Basic
 
 import Mathlib.Basic.Logic.Basic -- basic facts in logic
 -- theorems in Lean's mathematics library
+import Init.System.IO
+
+def start := do
+  IO.monoMsNow
+
+#eval start
+
+-- def print := IO.print a
 
 def merge [Ord α] (xs : List α) (ys : List α) : List α :=
   match xs, ys with
@@ -144,7 +152,7 @@ theorem sorted_lb [Ord α] {x : α} {xs : List α} (h_xlist_sorted : list_sorted
       cases h_xlist_sorted with
       | step le yys =>
         have y_lb_ys : is_lowerbound y ys := ih yys
-        have y_lb_yys : is_lowerbound y (y :: ys) := is_lowerbound.step y_le_y y_lb_ys
+        have y_lb_yys : is_lowerbound y (y :: ys) := is_lowerbound.step (y_le_y y) y_lb_ys
         have x_lb_yys : is_lowerbound x (y :: ys) := lb_trans le y_lb_yys
         apply x_lb_yys
 
@@ -207,3 +215,6 @@ theorem mergesort_correct [Ord α] {list : List α} : list_sorted (mergeSort lis
   | case2 _ _ => exact list_sorted.single
   | case3 _ _ _ _ _ _ fst_sorted snd_sorted =>
     apply merge_maintains_sort fst_sorted snd_sorted
+
+
+#eval start

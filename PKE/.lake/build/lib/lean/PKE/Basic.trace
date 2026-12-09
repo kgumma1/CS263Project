@@ -1,0 +1,33 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["b01717b716d1d15b.olean"],
+  "m": false,
+  "i": "090934290e7e17b7.ilean",
+  "c": "8dd91b28e4141828.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/packages/Cli/.lake/build/lib/lean:/Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/packages/batteries/.lake/build/lib/lean:/Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/packages/Qq/.lake/build/lib/lean:/Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/packages/aesop/.lake/build/lib/lean:/Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/packages/importGraph/.lake/build/lib/lean:/Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/packages/plausible/.lake/build/lib/lean:/Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/packages/mathlib/.lake/build/lib/lean:/Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/build/lib/lean /Users/kgumm/.elan/toolchains/leanprover--lean4---v4.37.0-rc1/bin/lean /Users/kgumm/VSCode/CMPSC263/Project/PKE/PKE/Basic.lean -o /Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/build/lib/lean/PKE/Basic.olean -i /Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/build/lib/lean/PKE/Basic.ilean -c /Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/build/ir/PKE/Basic.c --setup /Users/kgumm/VSCode/CMPSC263/Project/PKE/.lake/build/ir/PKE/Basic.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["PKE/PKE:extraDep", "3bbcb9642bf89ff6"], ["imports", "00000000000006bb"]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.37.0, commit 0b77e12952ad39077d80d8bd6b66d601f225c321",
+   "bcf07d1dd7796db5"],
+  ["/Users/kgumm/VSCode/CMPSC263/Project/PKE/PKE/Basic.lean",
+   "fb8d37be36883ee0"],
+  ["options",
+   [["-DmaxSynthPendingDepth=3", "c78e353d34de85d4"],
+    ["-Dweak.linter.mathlibStandardSet=true", "8a155799906f2b42"],
+    ["-DrelaxedAutoImplicit=false", "74a2b5546b55be80"],
+    ["-Dpp.unicode.fun=true", "9b94070140457fab"]]],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: PKE.Basic", "257f23e8362e6d78"],
+  ["Package.id?: (some PKE)", "38c13edb9271160f"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "5dac17199d5f8832"}
