@@ -22,6 +22,7 @@ This file could take several minutes to build, as it has a lot of imports. In th
 
 ### Mergesort Proof Elements
 Mergesort algorithm and theorems for proving termination from: https://lean-lang.org/functional_programming_in_lean/Programming___-Proving___-and-Performance/More-Inequalities/
+
 Theorems for proving correctness based on: https://www.daniellowengrub.com/blog/2026/04/30/lean
 
 ### AI Usage Statement
