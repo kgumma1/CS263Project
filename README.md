@@ -18,5 +18,11 @@ The mergesort code should build fairly quickly. In the Lean InfoView, there are 
 Follow the same process as for mergesort, but this time with the PKE folder.
 This file could take several minutes to build, as it has a lot of imports. In the Lean InfoView, there are two lines of output (33, 188) that will give timestamps in ms of the lean verification.
 
+# Attributions
+
+### Mergesort Proof Elements
+Mergesort algorithm and theorems for proving termination from: https://lean-lang.org/functional_programming_in_lean/Programming___-Proving___-and-Performance/More-Inequalities/
+Theorems for proving correctness based on: https://www.daniellowengrub.com/blog/2026/04/30/lean
+
 ### AI Usage Statement
 100% of this project was created without the use of LLMs/AI.
